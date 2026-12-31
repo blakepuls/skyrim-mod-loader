@@ -1,0 +1,168 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /*
+   * Mark the whole window as a Wails file-drop target. Without this, Wails'
+   * native drag-and-drop ignores dropped files (the WebView just shows the OS
+   * "Copy" cursor). The property is a CSS custom property that inherits, so
+   * setting it on :root makes every element a valid drop zone.
+   * Pairs with DragAndDrop{EnableFileDrop:true} in main.go.
+   */
+  :root {
+    --wails-drop-target: drop;
+
+    /* Dark theme (default). "r g b" triplets; -a is the default alpha. */
+    --canvas: 7 6 11;
+    --surface-0: 11 10 16;
+    --surface-1: 26 22 38;
+    --surface-1-a: 0.6;
+    --surface-2: 40 33 58;
+    --surface-2-a: 0.62;
+    --surface-3: 54 45 78;
+    --surface-3-a: 0.66;
+    --surface-4: 68 57 96;
+    --surface-4-a: 0.7;
+    --border: 157 110 255;
+    --border-a: 0.16;
+    --accent: 106 13 219;
+    --accent-dim: 74 10 153;
+    --accent-bright: 157 77 255;
+    --text-primary: 236 233 245;
+    --text-secondary: 163 157 184;
+    --text-muted: 98 92 117;
+    --danger: 192 57 43;
+    --warning: 212 135 10;
+    --success: 39 174 96;
+
+    /* Purple blooms behind the panels, and the glow on accent text. */
+    --bloom-1: rgba(106, 13, 219, 0.3);
+    --bloom-2: rgba(157, 77, 255, 0.2);
+    --bloom-3: rgba(74, 10, 153, 0.24);
+    --text-glow: rgba(157, 77, 255, 0.35);
+    /* The "!" cut out of solid warning triangles. */
+    --glyph-cutout: #0f0f12;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --canvas: 238 234 247;
+    --surface-0: 247 245 252;
+    --surface-1: 255 255 255;
+    --surface-1-a: 0.97;
+    --surface-2: 255 255 255;
+    --surface-2-a: 0.85;
+    --surface-3: 228 219 246;
+    --surface-3-a: 0.85;
+    --surface-4: 214 201 240;
+    --surface-4-a: 0.9;
+    --border: 98 60 170;
+    --border-a: 0.18;
+    --accent-dim: 190 160 240;
+    --accent-bright: 124 43 232;
+    --text-primary: 29 22 46;
+    --text-secondary: 77 69 99;
+    --text-muted: 107 99 130;
+    --danger: 179 38 30;
+    --warning: 154 88 0;
+    --success: 21 112 58;
+
+    --bloom-1: rgba(157, 77, 255, 0.18);
+    --bloom-2: rgba(157, 77, 255, 0.12);
+    --bloom-3: rgba(106, 13, 219, 0.1);
+    --text-glow: transparent;
+    --glyph-cutout: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    color: rgb(var(--text-primary));
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    /* Root size scales every rem-based Tailwind text utility. 14px made
+       text-xs (0.75rem) land at ~10.5px, which aliased on small UI labels;
+       15px nudges the whole UI up ~7% without touching per-component classes. */
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Deep base canvas with purple glow blooms so the frosted-glass panels have
+     something colourful to refract. Lives on #root (the app canvas) because the
+     top-level container is only semi-opaque (bg-surface-0/70) and frosts over it. */
+  html,
+  body {
+    background-color: rgb(var(--canvas));
+  }
+  #root {
+    background-color: rgb(var(--canvas));
+    background-image:
+      radial-gradient(900px 600px at 12% -10%, var(--bloom-1), transparent 60%),
+      radial-gradient(800px 500px at 110% 0%, var(--bloom-2), transparent 55%),
+      radial-gradient(1000px 700px at 50% 120%, var(--bloom-3), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  /* Frost every translucent panel. surface-0 is opaque so it's a no-op there;
+     the blur only bites on surface-1..4 and any *-accent/xx tint over them. */
+  [class*="bg-surface-"],
+  [class*="bg-accent/"] {
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  }
+
+  /* Solid accent fills (buttons, checkmarks, status dots) pop with a glow.
+     `~=` matches the exact `bg-accent` token only, never `bg-accent/10` tints. */
+  [class~="bg-accent"] {
+    box-shadow: 0 0 20px -4px rgba(157, 77, 255, 0.55);
+  }
+
+  /* Accent text gets a soft purple bloom. */
+  .text-accent {
+    text-shadow: 0 0 14px var(--text-glow);
+  }
+
+  ::selection {
+    background: rgba(106, 13, 219, 0.45);
+    color: #fff;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(157, 77, 255, 0.35);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(157, 77, 255, 0.6);
+  }
+
+  /* Wails: disable text selection on drag targets */
+  [data-wails-drag] {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+
+  /* Visual feedback while dragging a mod archive over the window.
+     Wails adds .wails-drop-target-active to drop targets during dragover. */
+  #root.wails-drop-target-active {
+    outline: 2px dashed rgb(var(--accent-bright));
+    outline-offset: -8px;
+    box-shadow: inset 0 0 80px -20px rgba(157, 77, 255, 0.5);
+  }
+}
